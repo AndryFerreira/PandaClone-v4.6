@@ -1,0 +1,92 @@
+name: Build Panda Clone APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: 'Ejecutar pruebas unitarias y Robolectric antes de compilar el APK'
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  build-apk:
+    name: Compilar APK de Panda Clone
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore binary assets (base64)
+        run: python3 tools/restore_binaries.py
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare debug keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Run Unit & Robolectric Tests
+        if: ${{ inputs.run_tests != false }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Build Installable Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/PandaClone-debug.apk
+
+      - name: Upload Panda Clone APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PandaClone-APK
+          path: app/build/outputs/apk/debug/PandaClone-debug.apk
+          retention-days: 30
+
+      - name: Build Signed Release APK (if keystore secret is configured)
+        id: release_build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release-upload-key.jks
+            KEYSTORE_PATH="$PWD/release-upload-key.jks" ./gradlew :app:assembleRelease --no-daemon
+            mv app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/PandaClone-release.apk
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "built=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload Release APK Artifact
+        if: ${{ steps.release_build.outputs.built == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PandaClone-Release-APK
+          path: app/build/outputs/apk/release/PandaClone-release.apk
+          retention-days: 30
