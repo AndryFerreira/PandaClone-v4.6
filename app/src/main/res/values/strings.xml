@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Panda Clone</string>
+    <string name="brand_badge_pro">Pro</string>
+    <string name="notification_listener_label">Notificaciones Panda Clone</string>
+
+    <!-- Acciones principales -->
+    <string name="action_add_apps">Añadir Apps</string>
+    <string name="action_clean_boost">Limpiar caché</string>
+    <string name="action_open">Abrir</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_pin_shortcut">Fijar acceso</string>
+    <string name="action_app_info">Info y datos</string>
+
+    <!-- Navegación / menú -->
+    <string name="menu_notifications">Notificaciones</string>
+    <string name="menu_permissions">Permisos y seguridad</string>
+    <string name="menu_diagnostics">Diagnóstico y compatibilidad</string>
+
+    <!-- Permisos -->
+    <string name="perm_install_title">Instalar clones en perfil normal</string>
+    <string name="perm_install_desc">Necesario para que PackageInstaller instale cada clon como app independiente dentro de tu perfil normal de Android.</string>
+    <string name="perm_notifications_title">Notificaciones</string>
+    <string name="perm_notifications_desc">Permite etiquetar notificaciones con el nombre de cada clon para que no se mezclen.</string>
+    <string name="perm_listener_title">Acceso a notificaciones</string>
+    <string name="perm_listener_desc">Separa y agrupa las notificaciones entrantes por cada paquete clonado.</string>
+    <string name="perm_usage_title">Acceso a estadísticas de uso</string>
+    <string name="perm_usage_desc">Mide el almacenamiento real (App + Datos + Caché) consumido por cada clon.</string>
+    <string name="perm_camera_title">Cámara</string>
+    <string name="perm_camera_desc">Habilita y valida la disponibilidad de cámara para instancias que usen captura o escaneo.</string>
+    <string name="perm_photos_title">Fotos y videos (Selector Android)</string>
+    <string name="perm_photos_desc">Usa Android Photo Picker sin permisos invasivos; cada clon gestiona su propio acceso multimedia.</string>
+    <string name="perm_mic_title">Micrófono</string>
+    <string name="perm_mic_desc">Permite verificar y preparar el acceso de audio y voz en el perfil normal.</string>
+    <string name="perm_audio_title">Música y audio</string>
+    <string name="perm_audio_desc">Acceso compatible en Android 13–17 para pistas de audio sin permisos de galería completos.</string>
+    <string name="perm_phone_title">Teléfono</string>
+    <string name="perm_phone_desc">Consulta estado básico del dispositivo/SIM para diagnóstico de compatibilidad multi-instancia.</string>
+    <string name="perm_location_title">Ubicación</string>
+    <string name="perm_location_desc">Ubicación en primer plano para validar funciones geolocalizadas del dispositivo.</string>
+    <string name="perm_nearby_title">Dispositivos cercanos</string>
+    <string name="perm_nearby_desc">Detecta accesorios Bluetooth y Wi-Fi cercanos en segundo plano de forma compatible con Android 17.</string>
+    <string name="perm_activity_title">Actividad física</string>
+    <string name="perm_activity_desc">Reconocimiento de actividad física para apps de salud y fitness clonadas.</string>
+    <string name="perm_calendar_title">Calendario</string>
+    <string name="perm_calendar_desc">Lectura básica de calendario para verificar integraciones de agenda.</string>
+
+    <!-- Accesibilidad -->
+    <string name="cd_brand_logo">Logotipo de Panda Clone</string>
+    <string name="cd_app_icon">Icono de aplicación</string>
+    <string name="cd_clone_icon">Icono del clon</string>
+    <string name="cd_clean_cache">Optimizar memoria y limpiar archivos temporales</string>
+    <string name="cd_more_options">Más opciones y configuración</string>
+    <string name="cd_add_apps">Añadir aplicaciones para clonar</string>
+    <string name="cd_back">Volver</string>
+</resources>

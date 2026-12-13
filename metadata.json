@@ -1,0 +1,6 @@
+{
+  "name": "Panda Clone",
+  "description": "Administrador profesional de instancias independientes y perfiles aislados de aplicaciones para Android 17 y Pixel 8 Pro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

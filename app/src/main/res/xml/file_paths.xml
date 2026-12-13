@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="clone_icons" path="clone_icons/" />
+    <files-path name="diagnostics" path="diagnostics/" />
+    <cache-path name="shared_cache" path="shared/" />
+</paths>
