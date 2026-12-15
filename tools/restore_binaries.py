@@ -16,5 +16,8 @@ for b64 in sorted(root.rglob("*.b64")):
     target = pathlib.Path(str(b64)[:-4])
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(base64.b64decode(b64.read_text()))
+    # Borrar el .b64: dentro de res/ Android (AAPT) rechaza extensiones
+    # desconocidas y la compilacion falla en packageDebugResources.
+    b64.unlink()
     count += 1
 print(f"Binarios restaurados: {count}")
