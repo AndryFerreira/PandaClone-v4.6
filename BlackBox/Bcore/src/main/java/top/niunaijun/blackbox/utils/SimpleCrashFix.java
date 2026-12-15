@@ -44,6 +44,13 @@ public class SimpleCrashFix {
             Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
                 @Override
                 public void uncaughtException(Thread thread, Throwable throwable) {
+                    // An uncaught WebView startup failure cannot safely be resumed in-place.
+                    if (isWebViewCrash(throwable)) {
+                        Slog.e(TAG, "Uncaught WebView failure", throwable);
+                        if (currentHandler != null) currentHandler.uncaughtException(thread, throwable);
+                        else android.os.Process.killProcess(android.os.Process.myPid());
+                        return;
+                    }
                     
                     if (isNullContextCrash(throwable)) {
                         Slog.w(TAG, "Caught null context crash, preventing crash: " + throwable.getMessage());
@@ -55,13 +62,6 @@ public class SimpleCrashFix {
                     if (isGooglePlayServicesCrash(throwable)) {
                         Slog.w(TAG, "Caught Google Play Services crash, preventing crash: " + throwable.getMessage());
                         BlackBoxCore.get().sendLogs("CRASH DETECTED (Caught/GMS): " + throwable.getMessage(), true);
-                        return; 
-                    }
-
-                    
-                    if (isWebViewCrash(throwable)) {
-                        Slog.w(TAG, "Caught WebView crash, preventing crash: " + throwable.getMessage());
-                        BlackBoxCore.get().sendLogs("CRASH DETECTED (Caught/WebView): " + throwable.getMessage(), true);
                         return; 
                     }
 
@@ -177,36 +177,22 @@ public class SimpleCrashFix {
     }
 
     
-    private static boolean isWebViewCrash(Throwable throwable) {
-        if (throwable == null) {
-            return false;
-        }
-        
-        String message = throwable.getMessage();
-        if (message != null) {
-            return message.contains("WebView") ||
-                   message.contains("webview") ||
-                   message.contains("WebViewDatabase") ||
-                   message.contains("WebSettings") ||
-                   message.contains("data directory");
-        }
-        
-        
-        StackTraceElement[] stackTrace = throwable.getStackTrace();
-        if (stackTrace != null) {
-            for (StackTraceElement element : stackTrace) {
-                String className = element.getClassName();
-                String methodName = element.getMethodName();
-                if (className.contains("WebView") ||
-                    className.contains("WebViewDatabase") ||
-                    className.contains("WebSettings") ||
-                    methodName.contains("webView") ||
-                    methodName.contains("WebView")) {
+    private static boolean isWebViewCrash(Throwable error) {
+        Throwable cause = error;
+        for (int i = 0; cause != null && i < 8; i++, cause = cause.getCause()) {
+            String message = cause.getMessage();
+            if (message != null && message.toLowerCase(java.util.Locale.ROOT).contains("webview")) {
+                return true;
+            }
+            for (StackTraceElement frame : cause.getStackTrace()) {
+                String owner = frame.getClassName();
+                if (owner.startsWith("android.webkit.")
+                        || owner.startsWith("org.chromium.android_webview.")
+                        || owner.equals("top.niunaijun.blackbox.app.PlatformWebView")) {
                     return true;
                 }
             }
         }
-        
         return false;
     }
 

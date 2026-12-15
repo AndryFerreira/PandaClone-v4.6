@@ -30,7 +30,6 @@ import android.os.RemoteException;
 import android.os.StrictMode;
 import android.text.TextUtils;
 import android.util.Log;
-import android.webkit.WebView;
 
 import java.io.File;
 import java.lang.reflect.Method;
@@ -66,6 +65,7 @@ import top.niunaijun.blackbox.core.CrashHandler;
 import top.niunaijun.blackbox.core.IBActivityThread;
 import top.niunaijun.blackbox.core.IOCore;
 import top.niunaijun.blackbox.core.NativeCore;
+import top.niunaijun.blackbox.core.env.BEnvironment;
 import top.niunaijun.blackbox.core.env.VirtualRuntime;
 import top.niunaijun.blackbox.core.system.user.BUserHandle;
 import top.niunaijun.blackbox.entity.AppConfig;
@@ -316,13 +316,20 @@ public class BActivityThread extends IBActivityThread.Stub {
     public void bindApplication(final String packageName, final String processName) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             final ConditionVariable conditionVariable = new ConditionVariable();
-            BlackBoxCore.get().getHandler().post(() -> {
-                
-                Object bindData = createBindApplicationData(packageName, processName);
-                handleBindApplication(packageName, processName);
-                conditionVariable.open();
+            final java.util.concurrent.atomic.AtomicReference<RuntimeException> failure =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            boolean posted = BlackBoxCore.get().getHandler().post(() -> {
+                try {
+                    handleBindApplication(packageName, processName);
+                } catch (RuntimeException error) {
+                    failure.set(error);
+                } finally {
+                    conditionVariable.open();
+                }
             });
+            if (!posted) throw new IllegalStateException("Application main thread is unavailable");
             conditionVariable.block();
+            if (failure.get() != null) throw failure.get();
         } else {
             
             Object bindData = createBindApplicationData(packageName, processName);
@@ -390,6 +397,9 @@ public class BActivityThread extends IBActivityThread.Stub {
             return;
         }
 
+        // Set the public WebView namespace before creating the guest Application or providers.
+        PlatformWebView.prepare(BEnvironment.getUserDir(virtualUserId), packageName, processName);
+
         ApplicationInfo applicationInfo = packageInfo.applicationInfo;
 
         ensureApacheLegacyOnSharedLibraryPath(applicationInfo);
@@ -449,10 +459,6 @@ public class BActivityThread extends IBActivityThread.Stub {
                 StrictModeCompat.disableDeathOnFileUriExposure();
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            WebView.setDataDirectorySuffix(getUserId() + ":" + packageName + ":" + processName);
-        }
-
         VirtualRuntime.setupRuntime(processName, applicationInfo);
 
         BRVMRuntime.get(BRVMRuntime.get().getRuntime()).setTargetSdkVersion(applicationInfo.targetSdkVersion);

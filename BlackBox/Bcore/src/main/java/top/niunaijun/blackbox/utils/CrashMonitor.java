@@ -122,7 +122,6 @@ public class CrashMonitor {
             sRecoveryStrategies.put("DexCorruption", new DexCorruptionRecovery());
             
             
-            sRecoveryStrategies.put("WebViewCrash", new WebViewCrashRecovery());
             
             
             sRecoveryStrategies.put("MemoryCrash", new MemoryCrashRecovery());
@@ -597,37 +596,6 @@ public class CrashMonitor {
         @Override
         public int getPriority() {
             return 80;
-        }
-    }
-    
-    
-    private static class WebViewCrashRecovery implements RecoveryStrategy {
-        @Override
-        public String getName() {
-            return "WebView Crash Recovery";
-        }
-        
-        @Override
-        public boolean canHandle(String crashType, String errorMessage) {
-            return errorMessage != null && 
-                   (errorMessage.contains("WebView") || 
-                    errorMessage.contains("webview"));
-        }
-        
-        @Override
-        public boolean attemptRecovery(CrashInfo crashInfo) {
-            try {
-                
-                return true; 
-            } catch (Exception e) {
-                Slog.w(TAG, "WebView crash recovery failed: " + e.getMessage());
-                return false;
-            }
-        }
-        
-        @Override
-        public int getPriority() {
-            return 70;
         }
     }
     
