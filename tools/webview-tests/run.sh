@@ -22,3 +22,5 @@ for unsafe in IWebViewUpdateServiceProxy WebViewProxy WebViewFactoryProxy; do
   fi
 done
 echo 'PASS: legacy WebView override classes removed and no longer wired'
+"${j}javac" --release 17 -d "$build" "$p/fake/service/OwnInternetPermission.java" tools/webview-tests/OwnInternetPermissionRegression.java
+"${j}java" -XX:-UsePerfData -cp "$build" top.niunaijun.blackbox.fake.service.OwnInternetPermissionRegression

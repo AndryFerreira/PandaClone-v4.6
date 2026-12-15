@@ -7,11 +7,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.IIntentReceiver;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.os.IBinder;
 import android.os.IInterface;
+import android.os.Process;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -940,6 +942,29 @@ public class IActivityManagerProxy extends ClassInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             Object blackBox = BRUserInfo.get()._new(BActivityThread.getUserId(), "BlackBox", BRUserInfo.get().FLAG_PRIMARY());
             return blackBox;
+        }
+    }
+
+    @ProxyMethod("checkPermissionForDevice")
+    public static class CheckPermissionForDevice extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            AppConfig config = BActivityThread.getAppConfig();
+            if (config == null || !OwnInternetPermission.matches(args, Process.myPid(), config.buid)) {
+                return method.invoke(who, args);
+            }
+
+            PackageInfo guest = BlackBoxCore.getBPackageManager().getPackageInfo(
+                    config.packageName, PackageManager.GET_PERMISSIONS, config.userId);
+            if (guest == null || !OwnInternetPermission.declared(guest.requestedPermissions)) {
+                return PackageManager.PERMISSION_DENIED;
+            }
+
+            // The synthetic UID has no Android permission record. Ask Android about the
+            // actual UID backing this PID; never manufacture a positive permission result.
+            Object[] platformArgs = args.clone();
+            platformArgs[2] = BlackBoxCore.getHostUid();
+            return method.invoke(who, platformArgs);
         }
     }
 
