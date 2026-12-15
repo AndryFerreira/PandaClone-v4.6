@@ -29,7 +29,7 @@ android {
     getByName("debug") {
       // Llave persistente: la de /root/.android se pierde al
       // reemplazarse la VM y Android rechaza la actualizacion.
-      storeFile = file("/home/hatch/workspace/tools/panda-debug.keystore")
+      storeFile = file("/home/hatch/workspace/tools/panda-debug.keystore").takeIf { it.exists() } ?: rootProject.file("debug.keystore")
       storePassword = "android"
       keyAlias = "androiddebugkey"
       keyPassword = "android"
