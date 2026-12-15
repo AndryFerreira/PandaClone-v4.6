@@ -19,8 +19,8 @@ android {
     // que Android 17 bloquea en apps que apuntan a API 37. Solo sideload.
     targetSdk = 28
     ndk { abiFilters += "arm64-v8a" }
-    versionCode = 64
-    versionName = "4.6.1"
+    versionCode = 65
+    versionName = "4.6.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
